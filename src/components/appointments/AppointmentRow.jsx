@@ -3,7 +3,7 @@ import { Bell, Check, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatTimeRange } from '@/lib/format';
 
-export default function AppointmentRow({ item, onToggle, onEdit }) {
+export default function AppointmentRow({ item, onToggle, onEdit, customerName = '' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
@@ -29,6 +29,7 @@ export default function AppointmentRow({ item, onToggle, onEdit }) {
 
       <button type="button" onClick={() => onEdit(item)} className="min-w-0 flex-1 text-left">
         {item.assignee_name && <p className="mb-1 text-xs text-muted-foreground">Phụ trách: {item.assignee_name}</p>}
+        {customerName && <p className="mb-1 text-xs text-muted-foreground">Khách: {customerName}</p>}
         {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-display text-[0.88rem] tabular-nums text-primary/90">

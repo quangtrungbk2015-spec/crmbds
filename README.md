@@ -22,3 +22,5 @@ Tài khoản cũ Base44 và mật khẩu không tự chuyển sang Supabase.
 Mã lịch âm và giao diện có lịch sử trong thư mục base44/; đó không phải backend đang sử dụng.
 Xem RELEASE.md để biết các giới hạn và điều kiện phát hành.
 
+Khách hàng: thông tin liên hệ, chân dung kèm bản mô tả tự động (chép/chia sẻ), lịch sử tương tác, danh mục bất động sản, tài liệu riêng tư (giấy tờ, hợp đồng), pipeline theo giai đoạn; chỉ người tạo và một admin (chỉ xem) thấy.
+Bản xem thử: đặt localStorage 'so-tay-preview-admin' = '1' rồi tải lại để thử giao diện admin (xem khách của tài khoản khác, chỉ đọc).

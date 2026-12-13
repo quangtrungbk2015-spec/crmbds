@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/AuthContext';
 import { canManage, assignmentFor } from '@/lib/assignment';
 import AssigneeSelect from '@/components/AssigneeSelect';
+import CustomerSelect from '@/components/CustomerSelect';
 
 const REMIND_OPTIONS = [
   { value: '0', label: 'Đúng giờ' },
@@ -33,8 +34,8 @@ const REMIND_OPTIONS = [
   { value: '1440', label: 'Trước 1 ngày' },
 ];
 
-const emptyForm = (defaultDate) => ({
-  title: '',
+const emptyForm = (defaultDate, defaultCustomerId = '', defaultTitle = '') => ({
+  title: defaultTitle,
   notes: '',
   location: '',
   date: format(defaultDate || new Date(), 'yyyy-MM-dd'),
@@ -42,6 +43,7 @@ const emptyForm = (defaultDate) => ({
   endTime: '',
   remind_minutes: '10',
   is_completed: false,
+  customer_id: defaultCustomerId,
   ...assignmentFor(null),
 });
 
@@ -50,10 +52,12 @@ export default function AppointmentDialog({
   onOpenChange,
   appointment,
   defaultDate = undefined,
+  defaultCustomerId = '',
+  defaultTitle = '',
   onSave,
   onDelete,
 }) {
-  const [form, setForm] = useState(emptyForm(defaultDate));
+  const [form, setForm] = useState(emptyForm(defaultDate, defaultCustomerId, defaultTitle));
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
@@ -78,11 +82,12 @@ export default function AppointmentDialog({
         assignee_member_id: appointment.assignee_member_id || '',
         assignee_user_id: appointment.assignee_user_id || '',
         assignee_name: appointment.assignee_name || '',
+        customer_id: appointment.customer_id || '',
       });
     } else {
-      setForm(emptyForm(defaultDate));
+      setForm(emptyForm(defaultDate, defaultCustomerId, defaultTitle));
     }
-  }, [open, appointment, defaultDate]);
+  }, [open, appointment, defaultDate, defaultCustomerId, defaultTitle]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -106,6 +111,7 @@ export default function AppointmentDialog({
       assignee_member_id: form.assignee_member_id,
       assignee_user_id: form.assignee_user_id,
       assignee_name: form.assignee_name,
+      customer_id: form.customer_id,
     };
     try { await onSave(payload, appointment?.id); onOpenChange(false); }
     catch { setError('Không lưu được lịch hẹn. Hãy kiểm tra kết nối và thử lại.'); }
@@ -137,6 +143,7 @@ export default function AppointmentDialog({
         <fieldset disabled={!editable || saving} className="min-w-0 space-y-4 px-6 py-5">
           {editable ? <AssigneeSelect value={form.assignee_member_id} onChange={value => setForm(prev => ({ ...prev, ...value }))} /> :
             <p className="text-sm">Phụ trách: {form.assignee_name || 'Chưa giao'}</p>}
+          {editable && <CustomerSelect value={form.customer_id} onChange={value => set('customer_id', value)} />}
           <div className="space-y-1.5">
             <Label htmlFor="appt-title" className="text-[0.75rem] text-muted-foreground">
               Việc cần nhớ

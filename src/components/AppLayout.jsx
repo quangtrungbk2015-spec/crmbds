@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, NotebookPen, CalendarDays, BellRing, Cloud, ListTodo, Settings } from 'lucide-react';
+import { LayoutDashboard, NotebookPen, CalendarDays, BellRing, Cloud, ListTodo, Settings, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/AuthContext';
 import ReminderWatcher from '@/components/ReminderWatcher';
+import BirthdayWatcher from '@/components/BirthdayWatcher';
 import { isLocalPreview } from '@/lib/preview-mode';
 
 const NAV = [
@@ -11,6 +12,7 @@ const NAV = [
   { to: '/lich', label: 'Lịch', icon: CalendarDays },
   { to: '/nhac-hen', label: 'Nhắc hẹn', icon: BellRing },
   { to: '/cong-viec', label: 'Công việc', icon: ListTodo },
+  { to: '/khach-hang', label: 'Khách hàng', icon: Users },
   { to: '/cai-dat', label: 'Cài đặt', icon: Settings },
 ];
 
@@ -37,6 +39,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background">
       {!isLocalPreview && <ReminderWatcher />}
+      <BirthdayWatcher />
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border/70 bg-sidebar px-4 py-6 lg:flex">
         <div className="px-2">
           <Wordmark />
@@ -100,7 +103,7 @@ export default function AppLayout() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        <div className="grid grid-cols-6">
+        <div className="grid grid-cols-7">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -108,7 +111,7 @@ export default function AppLayout() {
               end={to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center gap-1 py-2.5 text-[0.65rem] transition-colors',
+                  'flex flex-col items-center gap-1 py-2.5 text-[0.6rem] transition-colors',
                   isActive ? 'text-primary' : 'text-muted-foreground'
                 )
               }

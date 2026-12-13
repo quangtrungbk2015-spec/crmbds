@@ -7,6 +7,7 @@ import { formatDayLong } from '@/lib/format';
 import AppointmentRow from '@/components/appointments/AppointmentRow';
 import AppointmentDialog from '@/components/appointments/AppointmentDialog';
 import { useAppointments } from '@/hooks/useAppointments';
+import { useCustomerNames } from '@/hooks/useCustomers';
 import NotificationSettings from '@/components/NotificationSettings';
 
 const TABS = [
@@ -19,6 +20,7 @@ const TABS = [
 export default function Appointments() {
   const { appointments, loading, error, reload, createAppointment, updateAppointment, deleteAppointment } =
     useAppointments();
+  const customerNames = useCustomerNames();
   const [tab, setTab] = useState('upcoming');
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -119,6 +121,7 @@ export default function Appointments() {
                 <AppointmentRow
                   key={item.id}
                   item={item}
+                  customerName={customerNames.get(item.customer_id) || ''}
                   onToggle={toggleDone}
                   onEdit={(value) => {
                     setEditing(value);

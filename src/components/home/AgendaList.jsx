@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatTimeRange } from '@/lib/format';
@@ -18,7 +19,7 @@ const TONES = {
   soon: 'bg-[hsl(152_20%_40%/0.12)] text-[hsl(152_25%_30%)]',
 };
 
-export default function AgendaList({ appointments = [], now = new Date() }) {
+export default function AgendaList({ appointments = [], now = new Date(), customerNames = undefined }) {
   if (!appointments.length) {
     return (
       <div className="rounded-xl border border-dashed border-border px-5 py-10 text-center">
@@ -62,6 +63,12 @@ export default function AgendaList({ appointments = [], now = new Date() }) {
                 <p className={cn('text-[0.92rem] font-medium', item.is_completed && 'line-through')}>
                   {item.title}
                 </p>
+                {customerNames?.get(item.customer_id) && (
+                  <p className="mt-0.5 text-[0.78rem] text-muted-foreground">
+                    Khách:{' '}
+                    <Link to={`/khach-hang/${item.customer_id}`} className="text-primary hover:underline">{customerNames.get(item.customer_id)}</Link>
+                  </p>
+                )}
                 {(item.location || item.notes) && (
                   <p className="mt-0.5 text-[0.78rem] leading-relaxed text-muted-foreground">
                     {[item.location, item.notes].filter(Boolean).join(' · ')}

@@ -9,10 +9,13 @@ import { useAppointments } from '@/hooks/useAppointments';
 import { formatMonthTitle } from '@/lib/format';
 import { useTasks } from '@/hooks/useTasks';
 import { Link } from 'react-router-dom';
+import { useCustomersQuery } from '@/hooks/useCustomers';
+import { birthdaysBetween } from '@/lib/customer-profile';
 
 export default function CalendarPage() {
   const { appointments, error, createAppointment, updateAppointment, deleteAppointment } = useAppointments();
   const { tasks, error: taskError, updateTask } = useTasks();
+  const { ownCustomers } = useCustomersQuery();
   const [actionError, setActionError] = useState('');
   const [month, setMonth] = useState(new Date());
   const [selected, setSelected] = useState(new Date());
@@ -20,14 +23,20 @@ export default function CalendarPage() {
   const [editing, setEditing] = useState(null);
 
   const byDay = useMemo(() => {
-    const entries = [...appointments, ...tasks.filter(t => /^\d{4}-\d{2}-\d{2}$/.test(t.due_date || '')).map(t => ({ ...t, id: `task-${t.id}`, task_id: t.id, kind: 'task', start_time: `${t.due_date}T12:00:00`, is_completed: t.status === 'done' }))];
+    // Own customers' birthdays, computed for the visible weeks (no appointment rows are stored for them).
+    const y = month.getFullYear(), m = month.getMonth();
+    const from = format(new Date(y, m, -6), 'yyyy-MM-dd'), to = format(new Date(y, m + 1, 7), 'yyyy-MM-dd');
+    const birthdays = birthdaysBetween(ownCustomers, from, to).map(({ customer, date, age }) => ({
+      id: `birthday-${customer.id}-${date}`, kind: 'birthday', customer_id: customer.id, age, phone: customer.phone,
+      title: `Sinh nhật ${customer.full_name}`, start_time: `${date}T00:00:00`, is_completed: false }));
+    const entries = [...birthdays, ...appointments, ...tasks.filter(t => /^\d{4}-\d{2}-\d{2}$/.test(t.due_date || '')).map(t => ({ ...t, id: `task-${t.id}`, task_id: t.id, kind: 'task', start_time: `${t.due_date}T12:00:00`, is_completed: t.status === 'done' }))];
     return entries.reduce((acc, item) => {
       if (!item.start_time) return acc;
       const key = format(new Date(item.start_time), 'yyyy-MM-dd');
       (acc[key] = acc[key] || []).push(item);
       return acc;
     }, {});
-  }, [appointments, tasks]);
+  }, [appointments, tasks, ownCustomers, month]);
 
   const selectedKey = selected ? format(selected, 'yyyy-MM-dd') : '';
   const selectedItems = (byDay[selectedKey] || []).sort(
@@ -85,7 +94,7 @@ export default function CalendarPage() {
           </Button>
         </div>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">Ngày dương ở trên · Âm lịch Việt Nam (UTC+7) ở dưới · Hạn công việc hiện cùng lịch hẹn.</p>
+      <p className="mt-3 text-sm text-muted-foreground">Ngày dương ở trên · Âm lịch Việt Nam (UTC+7) ở dưới · Hạn công việc và sinh nhật khách hiện cùng lịch hẹn.</p>
       {(error || taskError || actionError) && <p role="alert" className="mt-3 text-sm text-destructive">{error || taskError || actionError}</p>}
       <div className="mt-3 flex flex-wrap gap-3">
         <label className="text-sm">Đến ngày <input type="date" className="ml-2 rounded border bg-background p-2" value={format(selected, 'yyyy-MM-dd')} onChange={e => { if (e.target.value) { const d = new Date(`${e.target.value}T12:00:00`); if (Number.isFinite(d.getTime())) { setMonth(d); setSelected(d); } } }} /></label>

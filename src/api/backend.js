@@ -10,6 +10,10 @@ const remote = {
       if (!data.user) throw new Error('Chưa đăng nhập');
       return { id:data.user.id, email:data.user.email, full_name:data.user.user_metadata?.full_name || data.user.email, role:'user' };
     },
+    async isAdmin() {
+      const { data, error } = await requireSupabase().rpc('is_app_admin'); if (error) throw error;
+      return data === true;
+    },
   },
   app: { getPublicSettings: async () => { requireSupabase(); return { public_settings:{} }; } },
 };

@@ -1,27 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import { createDb } from './pg-setup.mjs';
 
 test('PostgreSQL applies privacy, invitation and assignment rules', async () => {
- const db=new PGlite();
+ const { db, as }=await createDb();
  try {
- await db.exec(`create role anon;create role authenticated;create schema auth;create schema storage;
- create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
- create table auth.mfa_factors(user_id uuid,status text);
- create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.user_id',true),'')::uuid$$;
- create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email',current_setting('request.email',true),'aal',current_setting('request.aal',true))$$;
- create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
- create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;
- create function storage.foldername(text) returns text[] language sql immutable as $$select string_to_array($1,'/')$$;
- grant usage on schema public,auth,storage to authenticated;grant select,insert,delete on storage.objects to authenticated;
- `);
- let sql=readFileSync(new URL('../supabase/migrations/202611090001_initial.sql',import.meta.url),'utf8');
- sql=sql.slice(0,sql.indexOf('-- Clients also poll'))+'commit;'; // Realtime publication is infrastructure, not an RLS feature.
- await db.exec(sql);
  const owner='11111111-1111-4111-8111-111111111111',receiver='22222222-2222-4222-8222-222222222222',stranger='33333333-3333-4333-8333-333333333333';
  await db.query(`insert into auth.users(id,email) values($1,'a@example.test'),($2,'b@example.test'),($3,'c@example.test')`,[owner,receiver,stranger]);
- async function as(id,email){await db.exec('reset role');await db.query("select set_config('request.user_id',$1,false),set_config('request.email',$2,false),set_config('request.aal','aal1',false)",[id,email]);await db.exec('set role authenticated');}
  await as(owner,'a@example.test');
  const note=(await db.query("insert into public.notes(title) values('Private') returning id")).rows[0];
  const member=(await db.query("insert into public.team_members(name,email) values('B','b@example.test') returning id,invite_code")).rows[0];

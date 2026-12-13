@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import AgendaList from '@/components/home/AgendaList';
 import QuickCapture from '@/components/home/QuickCapture';
 import StatsRow from '@/components/home/StatsRow';
+import BirthdayCard from '@/components/customers/BirthdayCard';
 import NoteCard from '@/components/notes/NoteCard';
 import { useAuth } from '@/lib/AuthContext';
 import { formatDayLong, greeting, plainToHtml } from '@/lib/format';
 import { useNotes } from '@/hooks/useNotes';
 import { useAppointments } from '@/hooks/useAppointments';
+import { useCustomerNames } from '@/hooks/useCustomers';
 
 const fade = {
   initial: { opacity: 0, y: 12 },
@@ -23,6 +25,7 @@ export default function Home() {
   const { user } = useAuth();
   const { notes, loading: notesLoading, createNote } = useNotes();
   const { appointments } = useAppointments();
+  const customerNames = useCustomerNames();
   const now = new Date();
 
   const { todayAppointments, weekCount, recentNotes } = useMemo(() => {
@@ -101,7 +104,7 @@ export default function Home() {
             </span>
           </div>
           <div className="mt-5">
-            <AgendaList appointments={todayAppointments} now={now} />
+            <AgendaList appointments={todayAppointments} now={now} customerNames={customerNames} />
           </div>
         </motion.section>
 
@@ -113,6 +116,7 @@ export default function Home() {
           <StatsRow
             values={{ notes: notes.length, today: todayAppointments.length, week: weekCount }}
           />
+          <BirthdayCard />
           <QuickCapture onSave={handleQuickSave} />
           <div className="surface-quiet px-4 py-3.5">
             <p className="font-display text-[0.88rem]">Một tài khoản, mọi thiết bị</p>

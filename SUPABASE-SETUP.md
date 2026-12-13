@@ -8,6 +8,23 @@ Không cần gửi mật khẩu database hoặc service_role/secret key cho app.
 Trong SQL Editor, mở truy vấn mới, dán toàn bộ:
 supabase/migrations/202611090001_initial.sql
 Chạy một lần trên project mới. Tệp tạo bảng, trigger, RLS, private bucket và Realtime.
+Sau đó chạy tiếp, cũng một lần: supabase/migrations/202612130001_customers.sql
+(bảng khách hàng kèm chân dung: mức quan tâm, mục đích, độ tuổi, nghề nghiệp, gia đình, người quyết định,
+cách thanh toán, thời gian cần, điều kiện cần có/loại trừ, kênh và giờ liên hệ, cách tiếp cận;
+bảng customer_interactions lưu lịch sử tương tác và tự cập nhật ngày liên hệ gần nhất/hẹn liên hệ lại;
+thông tin liên hệ (giới tính, ngày sinh, nơi ở); bảng customer_properties (danh mục BĐS: quan tâm, đã xem, đang sở hữu, ký gửi, đã giao dịch);
+bảng customer_documents và bucket riêng tư customer-files (≤10 MB; PDF, PNG/JPEG/WebP, Word, Excel) cho giấy tờ, hợp đồng của khách.
+Tệp nằm ở <user_id>/<customer_id>/…; chỉ người tạo được tải lên/xóa, admin chỉ mở xem; liên kết xem là signed URL 5 phút.
+liên kết khách với lịch hẹn/công việc và bảng admin).
+Tệp này đã được sửa trước lần triển khai đầu tiên. Nếu bản nháp cũ từng chạy trên project thử, hãy xóa bảng customers và app_admins rồi chạy lại.
+Admin chỉ đọc khách và lịch sử tương tác của người khác; lịch hẹn và công việc của người tạo không hiển thị với admin.
+
+### Chỉ định admin (tùy chọn)
+Admin là một tài khoản duy nhất được xem khách hàng của mọi người (chỉ xem, không sửa).
+Đăng ký tài khoản đó trong app trước, rồi chạy trong SQL Editor:
+  insert into public.app_admins(user_id) select id from auth.users where email='email-cua-admin@example.com';
+Bảng chỉ nhận một dòng. Đổi admin: delete from public.app_admins; rồi chạy lại lệnh trên với email mới.
+Trình duyệt không thể tự cấp quyền admin. Nếu admin đã bật TOTP, cần xác minh hai bước mới xem được.
 Nếu đã dùng project có dữ liệu/tên bảng trùng, cần kiểm tra migration trước, không chạy đè.
 
 ## 3. Cấu hình đăng nhập

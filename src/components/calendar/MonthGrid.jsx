@@ -88,7 +88,7 @@ export default function MonthGrid({ month, selected, byDay, onSelectDay }) {
                         : 'bg-primary/10 text-primary'
                     )}
                   >
-                    {item.kind === 'task' ? 'Hạn việc ·' : format(new Date(item.start_time), 'HH:mm')} {item.title}
+                    {item.kind === 'task' ? 'Hạn việc · ' : item.kind === 'birthday' ? '' : `${format(new Date(item.start_time), 'HH:mm')} `}{item.title}
                   </span>
                 ))}
                 {items.length > 2 && (

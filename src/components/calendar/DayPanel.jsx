@@ -1,4 +1,5 @@
-import { Plus, Sun } from 'lucide-react';
+import { Cake, Plus, Sun } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { formatDayLong } from '@/lib/format';
 import { formatLunarLong } from '@/lib/lunar';
@@ -27,7 +28,13 @@ export default function DayPanel({ day, items, onAdd, onToggle, onEdit }) {
 
       <div className="mt-3">
         {items.length ? (
-          items.map((item) => (
+          items.map((item) => item.kind === 'birthday' ? (
+            <Link key={item.id} to={`/khach-hang/${item.customer_id}`} className="flex items-center gap-3 border-b border-border/60 px-1 py-3.5 last:border-0 hover:text-primary">
+              <Cake className="h-5 w-5 shrink-0 text-primary" strokeWidth={1.8} />
+              <span className="min-w-0"><span className="block text-[0.92rem] font-medium">{item.title}</span>
+                <span className="block text-[0.78rem] text-muted-foreground">{item.age} tuổi · Mở hồ sơ để gọi hoặc nhắn lời chúc</span></span>
+            </Link>
+          ) : (
             <AppointmentRow key={item.id} item={item} onToggle={onToggle} onEdit={onEdit} />
           ))
         ) : (

@@ -20,6 +20,8 @@ const Notes = lazy(() => import('@/pages/Notes'));
 const CalendarPage = lazy(() => import('@/pages/CalendarPage'));
 const Appointments = lazy(() => import('@/pages/Appointments'));
 const Tasks = lazy(() => import('@/pages/Tasks'));
+const Customers = lazy(() => import('@/pages/Customers'));
+const CustomerDetail = lazy(() => import('@/pages/CustomerDetail'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const AuthCallback = lazy(() => import('@/pages/AuthCallback'));
 const JoinTeam = lazy(() => import('@/pages/JoinTeam'));
@@ -63,6 +65,8 @@ const AuthenticatedApp = () => {
           <Route path="/lich" element={<CalendarPage />} />
           <Route path="/nhac-hen" element={<Appointments />} />
           <Route path="/cong-viec" element={<Tasks />} />
+          <Route path="/khach-hang" element={<Customers />} />
+          <Route path="/khach-hang/:id" element={<CustomerDetail />} />
           <Route path="/cai-dat" element={<Settings />} />
         </Route>
       </Route>
