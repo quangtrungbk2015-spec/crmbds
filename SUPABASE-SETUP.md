@@ -70,17 +70,26 @@ TOTP bật từ Cài đặt → xác thực hai bước; database yêu cầu aal
 ## 7. Phát hành
 Chạy npm run build:release, triển khai dist/ lên hosting hỗ trợ SPA fallback về index.html.
 
-### Đưa lên Netlify (miễn phí) và cài trên điện thoại, máy tính
-1. Tạo tài khoản Netlify, chọn Add new site → Import from Git (cần đẩy mã lên GitHub) hoặc Deploy manually.
-2. Nếu import từ Git: Build command `npm run build:release`, Publish directory `dist`.
-   Thêm Environment variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_LOCAL_PREVIEW=false, VITE_GOOGLE_LOGIN=false.
-   Nếu deploy thủ công: tạo .env.production.local với các biến trên, chạy npm run build:release rồi kéo thả thư mục dist/ vào Netlify.
-3. public/_redirects đã có sẵn để mọi đường dẫn (vd. /khach-hang/…) mở được khi tải lại trang.
-4. Supabase → Authentication → URL Configuration: Site URL = https://TEN-MIEN, thêm Redirect URLs
-   https://TEN-MIEN/auth/callback và https://TEN-MIEN/reset-password.
-5. Máy tính: mở https://TEN-MIEN bằng Edge/Chrome → biểu tượng Cài đặt ứng dụng trên thanh địa chỉ (hoặc Cài đặt → Cài Sổ Tay).
+### Đưa lên Cloudflare Pages (miễn phí) và cài trên điện thoại, máy tính
+1. Đăng nhập dash.cloudflare.com → Workers & Pages → Create → tab Pages → Connect to Git.
+   Cho phép Cloudflare đọc repo GitHub (có thể chỉ chọn repo crmbds), rồi chọn repo.
+2. Set up builds and deployments:
+   - Production branch: main
+   - Framework preset: None
+   - Build command: npm run build:release
+   - Build output directory: dist
+3. Environment variables (cho Production): VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (lấy ở mục 4),
+   VITE_LOCAL_PREVIEW=false, VITE_GOOGLE_LOGIN=false. Không thêm service_role/secret key.
+   Phiên bản Node lấy từ tệp .node-version (22) trong repo.
+4. Save and Deploy. Tên miền có dạng https://TEN-DU-AN.pages.dev (có thể gắn tên miền riêng ở Custom domains).
+   Cloudflare tự mở index.html cho mọi đường dẫn (vd. /khach-hang/…) vì dist/ không có 404.html.
+5. Supabase → Authentication → URL Configuration: Site URL = https://TEN-DU-AN.pages.dev, thêm Redirect URLs
+   https://TEN-DU-AN.pages.dev/auth/callback và https://TEN-DU-AN.pages.dev/reset-password.
+6. Máy tính: mở trang bằng Edge/Chrome → biểu tượng Cài đặt ứng dụng trên thanh địa chỉ (hoặc Cài đặt → Cài Sổ Tay).
    App có icon ở Start menu/taskbar và mở trong cửa sổ riêng.
-6. Điện thoại: Android Chrome → menu → Thêm vào màn hình chính; iPhone Safari → Chia sẻ → Thêm vào MH chính.
+7. Điện thoại: Android Chrome → menu → Thêm vào màn hình chính; iPhone Safari → Chia sẻ → Thêm vào MH chính.
+Mỗi lần git push lên main, Cloudflare tự build lại; nhánh khác tạo bản xem trước ở địa chỉ riêng.
+Build chạy npm run build:release nên sẽ dừng nếu thiếu biến Supabase hoặc test không đạt; xem log ở mục Deployments.
 Mỗi lần deploy bản mới, app đã cài hiện lời nhắc cập nhật.
 
 ### Dùng offline trên máy tính
