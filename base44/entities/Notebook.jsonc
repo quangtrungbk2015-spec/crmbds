@@ -1,0 +1,58 @@
+{
+  "name": "Notebook",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Tên sổ ghi chú"
+    },
+    "color": {
+      "type": "string",
+      "enum": [
+        "clay",
+        "sage",
+        "ochre",
+        "plum",
+        "slate"
+      ],
+      "enumColors": [
+        "red",
+        "green",
+        "yellow",
+        "purple",
+        "blue"
+      ],
+      "default": "clay",
+      "description": "Màu nhận diện của sổ"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    }
+  }
+}

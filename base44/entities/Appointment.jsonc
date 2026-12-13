@@ -1,0 +1,164 @@
+{
+  "name": "Appointment",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Việc cần nhớ / tên cuộc hẹn",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Ghi chú thêm cho cuộc hẹn",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "location": {
+      "type": "string",
+      "description": "Địa điểm hoặc kênh liên hệ",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Thời điểm bắt đầu",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Thời điểm kết thúc",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "remind_minutes": {
+      "type": "number",
+      "default": 10,
+      "description": "Số phút nhắc trước giờ hẹn",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "is_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Đã hoàn thành"
+    },
+    "assignee_member_id": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "assignee_user_id": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    },
+    "assignee_name": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "title",
+    "start_time"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.assignee_user_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.assignee_user_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "name": "Note",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Tiêu đề ghi chú"
+    },
+    "note_type": {
+      "type": "string",
+      "enum": [
+        "text",
+        "checklist"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ],
+      "default": "text",
+      "description": "Loại ghi chú: văn bản có định dạng hoặc checklist"
+    },
+    "content": {
+      "type": "string",
+      "description": "Nội dung ghi chú dạng HTML có định dạng"
+    },
+    "items": {
+      "type": "array",
+      "description": "Các mục việc cần làm của ghi chú checklist",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "notebook_id": {
+      "type": "string",
+      "description": "Sổ ghi chú chứa ghi chú này"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Các thẻ phân loại"
+    },
+    "is_pinned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Ghim ghi chú lên đầu danh sách"
+    },
+    "deleted_at": {
+      "type": "string"
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    }
+  }
+}
