@@ -6,6 +6,9 @@ export const queryClientInstance = new QueryClient({
 		queries: {
 			refetchOnWindowFocus: false,
 			retry: 1,
+			// Offline mode answers from this device, so queries must run without a network too.
+			networkMode: 'always',
 		},
+		mutations: { networkMode: 'always' },
 	},
 });

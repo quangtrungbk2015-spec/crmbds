@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/AuthContext';
 import ReminderWatcher from '@/components/ReminderWatcher';
 import BirthdayWatcher from '@/components/BirthdayWatcher';
+import SyncStatus from '@/components/offline/SyncStatus';
 import { isLocalPreview } from '@/lib/preview-mode';
 
 const NAV = [
@@ -74,10 +75,10 @@ export default function AppLayout() {
         </nav>
 
         <div className="mt-auto space-y-3 px-1">
-          <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-card/60 px-3 py-2.5 text-[0.7rem] text-muted-foreground">
+          {isLocalPreview ? <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-card/60 px-3 py-2.5 text-[0.7rem] text-muted-foreground">
             <Cloud className="h-3.5 w-3.5 text-primary/80" strokeWidth={1.8} />
-            {isLocalPreview ? 'Xem thử · Dữ liệu trên trình duyệt' : 'Đồng bộ giữa mọi thiết bị'}
-          </div>
+            Xem thử · Dữ liệu trên trình duyệt
+          </div> : <SyncStatus />}
           <div className="flex items-center gap-2.5 px-1 py-1">
             <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-display text-sm text-secondary-foreground">
               {initial}
@@ -92,9 +93,12 @@ export default function AppLayout() {
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border/60 bg-background/85 px-4 py-3 backdrop-blur-md lg:hidden">
         <Wordmark />
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-display text-sm">
-          {initial}
-        </span>
+        <div className="flex items-center gap-2">
+          {!isLocalPreview && <SyncStatus compact />}
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-display text-sm">
+            {initial}
+          </span>
+        </div>
       </header>
 
       <main className="lg:pl-64">

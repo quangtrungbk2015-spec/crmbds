@@ -31,6 +31,9 @@ function checkWhere(where) {
   if (entries.length !== 1 || !FILTERS.has(entries[0][0]) || !/^[\w-]{1,64}$/.test(String(entries[0][1]))) throw new Error('Không hỗ trợ bộ lọc này');
   return entries;
 }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = value => typeof value === 'string' && UUID.test(value);
+export const ENTITY_NAMES = Object.keys(TABLES);
 export function createEntityAdapter(client, name) {
   const table = TABLES[name]; if (!table) throw new Error('Loại dữ liệu không hợp lệ');
   const check = result => { if (result.error) throw result.error; return result.data; };
@@ -48,7 +51,17 @@ export function createEntityAdapter(client, name) {
       return check(await query) || [];
     },
     async get(id) { return check(await client.from(table).select('*').eq('id',id).single()); },
-    async create(data) { return check(await client.from(table).insert(cleanPayload(name,data)).select().single()); },
+    // A client-made id (offline mode) makes a retried insert recognisable as a duplicate instead of a second row.
+    async create(data) { return check(await client.from(table).insert({ ...cleanPayload(name,data), ...(isUuid(data?.id) ? { id: data.id } : {}) }).select().single()); },
+    // Rows changed after `since` (ISO time), oldest first, for the offline cache.
+    async changedSince(since, limit = 1000, skip = 0) {
+      if (Number.isNaN(Date.parse(since))) throw new Error('Thời điểm không hợp lệ');
+      return check(await client.from(table).select('*').gt('updated_date', since).order('updated_date').order('id').range(skip, skip + Math.min(Math.max(limit,1),1000) - 1)) || [];
+    },
+    // Ids only, to notice rows deleted elsewhere or no longer shared with this account.
+    async ids(limit = 1000, skip = 0) {
+      return (check(await client.from(table).select('id').order('id').range(skip, skip + Math.min(Math.max(limit,1),1000) - 1)) || []).map(r => r.id);
+    },
     async update(id,data) { return check(await client.from(table).update(cleanPayload(name,data)).eq('id',id).select().single()); },
     async delete(id) { check(await client.from(table).delete().eq('id',id).select('id').single()); },
     subscribe(fn, where = undefined) {

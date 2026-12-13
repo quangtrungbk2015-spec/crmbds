@@ -16,8 +16,8 @@ Chưa tự chuyển dữ liệu hoặc tài khoản từ Base44.
 Theo SUPABASE-SETUP.md, thử hai tài khoản trước khi phát hành.
 
 ## Còn giới hạn
-- Chưa có hàng đợi đồng bộ ngoại tuyến hoàn chỉnh; bản nháp vẫn lưu trên thiết bị.
-- Chưa có giải quyết xung đột nguyên tử khi nhiều máy cùng sửa ghi chú.
+- Offline bật theo từng máy (Cài đặt). Xung đột: bản gửi sau thắng theo từng trường; nội dung một ghi chú sửa trên hai máy khi cùng offline sẽ giữ bản gửi sau.
+- Tài liệu, ảnh, lời mời nhóm và đăng nhập vẫn cần mạng.
 - Thông báo hẹn vẫn cần app mở; PWA không bảo đảm nhắc khi app đóng hoặc máy ngủ.
 - Ảnh ký được làm mới khi mở ghi chú; nếu mở lâu quá một giờ, cần mở lại.
 - Chưa có giám sát lỗi/tải, khôi phục tài khoản bị mất TOTP hoặc chính sách vận hành.

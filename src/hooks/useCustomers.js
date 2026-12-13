@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { backend } from '@/api/backend';
 import { useAuth } from '@/lib/AuthContext';
 import { customerFileUrl, removeCustomerFile, uploadCustomerFile } from '@/api/customer-files';
+import { isOnline } from '@/api/offline';
 import { documentPath } from '@/lib/customer-profile';
 
 export const customersKey = uid => ['customers', uid];
@@ -43,6 +44,7 @@ export function useCustomers() {
   const remove = useMutation({ mutationFn: /** @param {string} id */ async id => {
     // The database cascades the document rows; the stored files have to be removed here first (best effort).
     const docs = await backend.entities.CustomerDocument.filter({ customer_id: id }, '-created_date', 1000).catch(() => []);
+    if (docs.length && !isOnline()) throw new Error('Khách có tài liệu đính kèm; cần kết nối mạng để xóa cả tệp.');
     await Promise.all(docs.map(d => removeCustomerFile(d.file_path).catch(() => {})));
     return backend.entities.Customer.delete(id);
   },

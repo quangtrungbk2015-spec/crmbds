@@ -94,7 +94,7 @@ export default function CustomerForm({ open, onOpenChange, customer = null, sect
         <Button disabled={saving || !form.full_name.trim()}>{saving ? 'Đang lưu…' : portrait ? 'Lưu chân dung' : 'Lưu khách hàng'}</Button>
         {onDelete && !portrait && <Button type="button" variant="ghost" disabled={saving} onClick={async () => {
           if (!window.confirm('Xóa khách hàng này? Toàn bộ lịch sử tương tác, danh mục BĐS và tài liệu sẽ bị xóa; lịch hẹn và công việc giữ lại nhưng bỏ liên kết khách.')) return;
-          try { await onDelete(); } catch { setError('Không xóa được khách hàng.'); }
+          try { await onDelete(); } catch (e) { setError(e?.message?.includes('cần kết nối') ? e.message : 'Không xóa được khách hàng.'); }
         }}>Xóa khách</Button>}
       </div>
     </form>

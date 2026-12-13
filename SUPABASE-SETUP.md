@@ -69,6 +69,29 @@ TOTP bật từ Cài đặt → xác thực hai bước; database yêu cầu aal
 
 ## 7. Phát hành
 Chạy npm run build:release, triển khai dist/ lên hosting hỗ trợ SPA fallback về index.html.
+
+### Đưa lên Netlify (miễn phí) và cài trên điện thoại, máy tính
+1. Tạo tài khoản Netlify, chọn Add new site → Import from Git (cần đẩy mã lên GitHub) hoặc Deploy manually.
+2. Nếu import từ Git: Build command `npm run build:release`, Publish directory `dist`.
+   Thêm Environment variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_LOCAL_PREVIEW=false, VITE_GOOGLE_LOGIN=false.
+   Nếu deploy thủ công: tạo .env.production.local với các biến trên, chạy npm run build:release rồi kéo thả thư mục dist/ vào Netlify.
+3. public/_redirects đã có sẵn để mọi đường dẫn (vd. /khach-hang/…) mở được khi tải lại trang.
+4. Supabase → Authentication → URL Configuration: Site URL = https://TEN-MIEN, thêm Redirect URLs
+   https://TEN-MIEN/auth/callback và https://TEN-MIEN/reset-password.
+5. Máy tính: mở https://TEN-MIEN bằng Edge/Chrome → biểu tượng Cài đặt ứng dụng trên thanh địa chỉ (hoặc Cài đặt → Cài Sổ Tay).
+   App có icon ở Start menu/taskbar và mở trong cửa sổ riêng.
+6. Điện thoại: Android Chrome → menu → Thêm vào màn hình chính; iPhone Safari → Chia sẻ → Thêm vào MH chính.
+Mỗi lần deploy bản mới, app đã cài hiện lời nhắc cập nhật.
+
+### Dùng offline trên máy tính
+Cài đặt → Dùng offline trên máy này → Bật. App tải ghi chú, sổ, lịch hẹn, công việc, thành viên, khách hàng,
+tương tác, BĐS và danh sách tài liệu vào IndexedDB của máy (mỗi tài khoản một kho, xóa khi tắt offline hoặc đăng xuất).
+- Khi mất mạng vẫn mở app (đã cài hoặc đã mở ít nhất một lần), xem và thêm/sửa/xóa; thay đổi chờ trong hàng đợi.
+- Có mạng lại, hàng đợi gửi theo thứ tự, rồi tải các thay đổi từ máy khác (đồng bộ mỗi 30 giây khi app đang mở).
+- Chỉ gửi trường đã sửa: hai máy sửa hai trường khác nhau thì giữ cả hai; cùng một trường thì bản gửi sau thắng.
+- Thay đổi máy chủ từ chối (vd. mục đã bị xóa ở máy khác, hết quyền) hiện ở Cài đặt để Thử lại hoặc Bỏ.
+- Vẫn cần mạng: đăng nhập lần đầu, TOTP, tải/mở tài liệu và ảnh, mời thành viên. Xóa khách có tài liệu cần mạng.
+- Chỉ bật trên máy riêng: IndexedDB không mã hóa riêng, được bảo vệ bởi tài khoản Windows.
 Cấu hình env trước build và cập nhật Auth redirect URLs.
 Kiểm thử thực tế auth, storage, Realtime, phân quyền trên Supabase trước khi cho team dùng.
 Free có thể tạm dừng khi ít hoạt động; Resume tại dashboard để khôi phục.
